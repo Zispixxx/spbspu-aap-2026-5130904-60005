@@ -27,8 +27,9 @@ namespace belykov
     void printShape(const Shape* shape)
     {
       const rectangle_t frame = shape->getFrameRect();
-      std::cout << shape->getArea() << " " << frame.width << " " << frame.height << " " << frame.pos.x << " "
-                << frame.pos.y << "\n";
+      std::cout << shape->getArea() << " "
+                << frame.width << " " << frame.height << " "
+                << frame.pos.x << " " << frame.pos.y << "\n";
     }
 
     void printShapesInfo(const Shape* const* shapes, std::size_t count)
