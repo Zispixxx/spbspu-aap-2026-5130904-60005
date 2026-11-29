@@ -3,9 +3,11 @@
 
 #include "shape.hpp"
 
-namespace belykov {
+namespace belykov
+{
 
-class Rectangle final : public Shape {
+class Rectangle final : public Shape
+{
 public:
   Rectangle(const point_t& center, double width, double height);
   Rectangle(const point_t& left_bottom, const point_t& right_top);

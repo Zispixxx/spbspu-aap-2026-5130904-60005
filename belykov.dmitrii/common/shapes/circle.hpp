@@ -3,9 +3,11 @@
 
 #include "shape.hpp"
 
-namespace belykov {
+namespace belykov
+{
 
-class Circle final : public Shape {
+class Circle final : public Shape
+{
 public:
   Circle(const point_t& center, double radius);
 
