@@ -8,6 +8,8 @@ namespace belykov
 {
   namespace
   {
+    const double k_half = 2.0;
+
     bool isFinite(const point_t& p)
     {
       return std::isfinite(p.x) && std::isfinite(p.y);
@@ -35,7 +37,7 @@ namespace belykov
   }
 
   Rectangle::Rectangle(const point_t& left_bottom, const point_t& right_top):
-    center_{(left_bottom.x + right_top.x) / 2.0, (left_bottom.y + right_top.y) / 2.0},
+    center_{(left_bottom.x + right_top.x) / k_half, (left_bottom.y + right_top.y) / k_half},
     width_(right_top.x - left_bottom.x),
     height_(right_top.y - left_bottom.y)
   {
@@ -54,7 +56,7 @@ namespace belykov
 
   void Rectangle::move(const point_t& p)
   {
-    point_t new_center = p;
+    const point_t new_center = p;
     validate(new_center, width_, height_);
     center_ = new_center;
   }

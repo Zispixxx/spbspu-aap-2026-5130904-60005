@@ -1,27 +1,40 @@
 #include "../common/shapes/rectangle.hpp"
 #include "../common/shapes/circle.hpp"
 #include "../common/shapes/polygon.hpp"
+#include "../common/shapes/shape.hpp"
+#include "../common/shapes/base-types.hpp"
 
 #include <cstddef>
+#include <exception>
 #include <iostream>
-#include <stdexcept>
 
 namespace belykov
 {
   namespace
   {
     const double k_half = 2.0;
+    const double k_rect_w = 10.0;
+    const double k_rect_h = 5.0;
+    const double k_rect_cx = 2.0;
+    const double k_rect_cy = 3.0;
+    const double k_rect_lb = -5.0;
+    const double k_rect_rt = 5.0;
+    const double k_circle_x = 1.2;
+    const double k_circle_y = -2.14;
+    const double k_circle_r = 5.0;
+    const std::size_t k_poly_count = 4;
 
-    void printFrame(const rectangle_t& r)
+    void printShape(const Shape* shape)
     {
-      std::cout << "Width: " << r.width << ", height: " << r.height << ", center: (" << r.pos.x << ", " << r.pos.y
-                << ")\n";
+      const rectangle_t frame = shape->getFrameRect();
+      std::cout << shape->getArea() << " " << frame.width << " " << frame.height << " " << frame.pos.x << " "
+                << frame.pos.y << "\n";
     }
 
-    void printShapesInfo(const Shape* const* shapes, const char* const* names, std::size_t count)
+    void printShapesInfo(const Shape* const* shapes, std::size_t count)
     {
       double total_area = 0.0;
-      rectangle_t first = shapes[0]->getFrameRect();
+      const rectangle_t first = shapes[0]->getFrameRect();
       double min_x = first.pos.x - first.width / k_half;
       double max_x = first.pos.x + first.width / k_half;
       double min_y = first.pos.y - first.height / k_half;
@@ -29,16 +42,10 @@ namespace belykov
 
       for (std::size_t i = 0; i < count; ++i)
       {
-        const double area = shapes[i]->getArea();
+        printShape(shapes[i]);
+        total_area += shapes[i]->getArea();
+
         const rectangle_t frame = shapes[i]->getFrameRect();
-
-        std::cout << names[i] << ":\n";
-        std::cout << "  Area: " << area << "\n";
-        std::cout << "  Frame: ";
-        printFrame(frame);
-
-        total_area += area;
-
         const double left = frame.pos.x - frame.width / k_half;
         const double right = frame.pos.x + frame.width / k_half;
         const double bottom = frame.pos.y - frame.height / k_half;
@@ -62,10 +69,8 @@ namespace belykov
         }
       }
 
-      std::cout << "Total area: " << total_area << "\n";
-      std::cout << "Overall frame: "
-                << "Width: " << max_x - min_x << ", height: " << max_y - min_y << ", center: ("
-                << (min_x + max_x) / k_half << ", " << (min_y + max_y) / k_half << ")\n";
+      std::cout << total_area << " " << max_x - min_x << " " << max_y - min_y << " " << (min_x + max_x) / k_half << " "
+                << (min_y + max_y) / k_half << "\n";
     }
 
     void scaleAll(Shape* const* shapes, std::size_t count, const point_t& pivot, double coefficient)
@@ -87,60 +92,41 @@ int main()
   using namespace belykov;
 
   const std::size_t count = 4;
-  Shape* shapes[count] = {};
-  const char* names[count] = {"Rectangle (center)", "Rectangle (corners)", "Circle", "Polygon"};
+  const point_t vertices[] = {{0.0, 0.0}, {4.0, 0.0}, {4.0, 3.0}, {0.0, 3.0}};
+
+  Shape* const shapes[count] = {new Rectangle({k_rect_cx, k_rect_cy}, k_rect_w, k_rect_h),
+      new Rectangle({k_rect_lb, k_rect_lb}, {k_rect_rt, k_rect_rt}), new Circle({k_circle_x, k_circle_y}, k_circle_r),
+      new Polygon(vertices, k_poly_count)};
 
   try
   {
-    shapes[0] = new Rectangle({2.0, 3.0}, 10.0, 5.0);
-    shapes[1] = new Rectangle({-5.0, -5.0}, {5.0, 5.0});
-    shapes[2] = new Circle({1.2, -2.14}, 5.0);
-    const point_t vertices[] = {{0.0, 0.0}, {4.0, 0.0}, {4.0, 3.0}, {0.0, 3.0}};
-    shapes[3] = new Polygon(vertices, 4);
-  }
-  catch (const std::exception& e)
-  {
-    std::cerr << "Creation error: " << e.what() << "\n";
-    for (std::size_t i = 0; i < count; ++i)
+    printShapesInfo(shapes, count);
+
+    point_t pivot = {0.0, 0.0};
+    double coefficient = 0.0;
+
+    if (!(std::cin >> pivot.x >> pivot.y >> coefficient) || coefficient <= 0.0)
     {
-      delete shapes[i];
+      std::cerr << "Invalid input\n";
+      for (std::size_t i = 0; i < count; ++i)
+      {
+        delete shapes[i];
+      }
+      return 1;
     }
-    return 1;
-  }
 
-  std::cout << "Before scaling\n";
-  printShapesInfo(shapes, names, count);
-
-  point_t pivot = {0.0, 0.0};
-  double coefficient = 0.0;
-
-  std::cout << "\nEnter pivot point (x y) and coefficient: ";
-  if (!(std::cin >> pivot.x >> pivot.y >> coefficient) || coefficient <= 0.0)
-  {
-    std::cerr << "Invalid input: need x, y and positive k.\n";
-    for (std::size_t i = 0; i < count; ++i)
-    {
-      delete shapes[i];
-    }
-    return 1;
-  }
-
-  try
-  {
     scaleAll(shapes, count, pivot, coefficient);
+    printShapesInfo(shapes, count);
   }
   catch (const std::exception& e)
   {
-    std::cerr << "Scaling error: " << e.what() << "\n";
+    std::cerr << "Error: " << e.what() << "\n";
     for (std::size_t i = 0; i < count; ++i)
     {
       delete shapes[i];
     }
     return 1;
   }
-
-  std::cout << "\n After scaling\n";
-  printShapesInfo(shapes, names, count);
 
   for (std::size_t i = 0; i < count; ++i)
   {
