@@ -14,8 +14,8 @@ namespace belykov
 
     void printFrame(const rectangle_t& r)
     {
-      std::cout << "Width: " << r.width << ", height: " << r.height
-                << ", center: (" << r.pos.x << ", " << r.pos.y << ")\n";
+      std::cout << "Width: " << r.width << ", height: " << r.height << ", center: (" << r.pos.x << ", " << r.pos.y
+                << ")\n";
     }
 
     void printShapesInfo(const Shape* const* shapes, const char* const* names, std::size_t count)
@@ -44,16 +44,28 @@ namespace belykov
         const double bottom = frame.pos.y - frame.height / k_half;
         const double top = frame.pos.y + frame.height / k_half;
 
-        if (left < min_x) min_x = left;
-        if (right > max_x) max_x = right;
-        if (bottom < min_y) min_y = bottom;
-        if (top > max_y) max_y = top;
+        if (left < min_x)
+        {
+          min_x = left;
+        }
+        if (right > max_x)
+        {
+          max_x = right;
+        }
+        if (bottom < min_y)
+        {
+          min_y = bottom;
+        }
+        if (top > max_y)
+        {
+          max_y = top;
+        }
       }
 
       std::cout << "Total area: " << total_area << "\n";
       std::cout << "Overall frame: "
-                << "Width: " << max_x - min_x << ", height: " << max_y - min_y
-                << ", center: (" << (min_x + max_x) / k_half << ", " << (min_y + max_y) / k_half << ")\n";
+                << "Width: " << max_x - min_x << ", height: " << max_y - min_y << ", center: ("
+                << (min_x + max_x) / k_half << ", " << (min_y + max_y) / k_half << ")\n";
     }
 
     void scaleAll(Shape* const* shapes, std::size_t count, const point_t& pivot, double coefficient)
@@ -119,9 +131,7 @@ int main()
   }
   catch (const std::exception& e)
   {
-    std::cerr << "Scaling error: "
-              << e.what()
-              << "\n";
+    std::cerr << "Scaling error: " << e.what() << "\n";
     for (std::size_t i = 0; i < count; ++i)
     {
       delete shapes[i];

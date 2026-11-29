@@ -83,10 +83,22 @@ namespace belykov
     double minY = vertices_[0].y, maxY = vertices_[0].y;
     for (size_t i = 1; i < count_; ++i)
     {
-      if (vertices_[i].x < minX) minX = vertices_[i].x;
-      if (vertices_[i].x > maxX) maxX = vertices_[i].x;
-      if (vertices_[i].y < minY) minY = vertices_[i].y;
-      if (vertices_[i].y > maxY) maxY = vertices_[i].y;
+      if (vertices_[i].x < minX)
+      {
+        minX = vertices_[i].x;
+      }
+      if (vertices_[i].x > maxX)
+      {
+        maxX = vertices_[i].x;
+      }
+      if (vertices_[i].y < minY)
+      {
+        minY = vertices_[i].y;
+      }
+      if (vertices_[i].y > maxY)
+      {
+        maxY = vertices_[i].y;
+      }
     }
     return {maxX - minX, maxY - minY, {(minX + maxX) / 2.0, (minY + maxY) / 2.0}};
   }
