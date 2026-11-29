@@ -6,7 +6,7 @@
 
 namespace belykov
 {
-  class Polygon final : public Shape
+  class Polygon final: public Shape
   {
   public:
     Polygon(const point_t* vertices, size_t count);
